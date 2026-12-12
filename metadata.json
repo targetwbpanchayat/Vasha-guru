@@ -1,0 +1,6 @@
+{
+  "name": "30-Day Polyglot Bangla",
+  "description": "৩০ দিনে যেকোনো ভাষা — Learn any national language or regional dialect in 30 days through Bengali phonetic pronunciation, daily tasks, and live voice practice.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
