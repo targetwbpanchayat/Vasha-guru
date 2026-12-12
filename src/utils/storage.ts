@@ -25,6 +25,14 @@ export function safeSaveJson(key: string, value: unknown): void {
   }
 }
 
+export function safeGetItem(key: string, fallback = ""): string {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function safeSetItem(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);

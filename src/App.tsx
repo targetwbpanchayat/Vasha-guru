@@ -28,7 +28,7 @@ import { PhrasebookView } from "./components/PhrasebookView";
 import { PWAInstallButton } from "./components/PWAInstallButton";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { buildOfflineLesson } from "./utils/offlineLessons";
-import { safeLoadJson, safeSaveJson, safeSetItem } from "./utils/storage";
+import { safeGetItem, safeLoadJson, safeSaveJson, safeSetItem } from "./utils/storage";
 import { VoiceEmotion } from "./utils/speech";
 
 type ActiveTab = "lesson" | "roadmap" | "tutor" | "phrasebook";
@@ -51,7 +51,7 @@ const STORAGE_KEYS = {
 export default function App() {
   const isOnline = useOnlineStatus();
   const [offlineMode, setOfflineMode] = useState<boolean>(
-    () => localStorage.getItem(STORAGE_KEYS.offlineMode) === "true"
+    () => safeGetItem(STORAGE_KEYS.offlineMode) === "true"
   );
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("lesson");
@@ -67,7 +67,7 @@ export default function App() {
   );
 
   const [selectedLangId, setSelectedLangId] = useState<string>(
-    () => localStorage.getItem(STORAGE_KEYS.selectedLangId) || "ja-standard"
+    () => safeGetItem(STORAGE_KEYS.selectedLangId, "ja-standard") || "ja-standard"
   );
 
   const currentLanguage = useMemo(
@@ -105,16 +105,16 @@ export default function App() {
     safeLoadJson(STORAGE_KEYS.bookmarks, [])
   );
 
-  const [xp, setXp] = useState<number>(() =>
-    Number(localStorage.getItem(STORAGE_KEYS.xp) || "0") || 0
+  const [xp, setXp] = useState<number>(
+    () => Number(safeGetItem(STORAGE_KEYS.xp, "0") || "0") || 0
   );
 
-  const [streak, setStreak] = useState<number>(() =>
-    Number(localStorage.getItem(STORAGE_KEYS.streak) || "1") || 1
+  const [streak, setStreak] = useState<number>(
+    () => Number(safeGetItem(STORAGE_KEYS.streak, "1") || "1") || 1
   );
 
   const [voiceEmotion, setVoiceEmotion] = useState<VoiceEmotion>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.voiceEmotion);
+    const saved = safeGetItem(STORAGE_KEYS.voiceEmotion);
     if (
       saved === "warm" ||
       saved === "cheerful" ||
@@ -127,7 +127,7 @@ export default function App() {
   });
 
   const [preferredVoiceURI, setPreferredVoiceURI] = useState<string>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.preferredVoiceURI) || "";
+    const saved = safeGetItem(STORAGE_KEYS.preferredVoiceURI);
     if (
       saved === "neural_female" ||
       saved === "neural_male" ||

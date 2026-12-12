@@ -243,6 +243,7 @@ export const VoiceTutorView: React.FC<VoiceTutorViewProps> = ({
   const lessonRef = useRef<DailyLesson | null>(currentLesson);
   lessonRef.current = currentLesson;
   const requestAbortRef = useRef<AbortController | null>(null);
+  const staticBackendUnavailableRef = useRef(false);
 
   const speechSupported = Boolean(getSpeechRecognitionConstructor());
   const recorderSupported =
@@ -624,8 +625,13 @@ export const VoiceTutorView: React.FC<VoiceTutorViewProps> = ({
     stopSpeaking();
     setMicError(null);
 
-    // Offline or unsupported MediaRecorder -> fallback to browser SpeechRecognition
-    if (!isOnline || offlineMode || !recorderSupported) {
+    // Offline, static host (GitHub Pages), or unsupported MediaRecorder -> fallback to browser SpeechRecognition
+    if (
+      !isOnline ||
+      offlineMode ||
+      !recorderSupported ||
+      staticBackendUnavailableRef.current
+    ) {
       startBrowserSpeechFallback();
       return;
     }
@@ -681,6 +687,21 @@ export const VoiceTutorView: React.FC<VoiceTutorViewProps> = ({
               },
             }),
           });
+
+          if (res.status === 404 || res.status === 405) {
+            staticBackendUnavailableRef.current = true;
+            setIsTranscribing(false);
+            if (speechSupported) {
+              setMicError(
+                "স্ট্যাটিক হোস্টিংয়ে ব্রাউজার ভয়েস মোড চালু হয়েছে — আবার মাইক চেপে কথা বলুন।"
+              );
+            } else {
+              setMicError(
+                "এই সাইটে সার্ভার ভয়েস ট্রান্সক্রিপশন নেই; নিচে টাইপ করে কথা বলুন।"
+              );
+            }
+            return;
+          }
 
           if (!res.ok) {
             throw new Error("transcribe_failed");
